@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=AlabaAgro
+Comment=Extreme Boost
+Exec=konsole -e /usr/local/bin/alaba-agro.sh
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;
