@@ -24,13 +24,19 @@ chmod +x ~/Desktop/*.desktop 2>/dev/null || true
 # 4. Копируем обои
 mkdir -p ~/Pictures/Wallpapers
 cp airootfs/root/skel/.config/hypr/wallpapers/desktop.jpg ~/Pictures/Wallpapers/ 2>/dev/null || true
-plasma-apply-wallpaperimage ~/Pictures/Wallpapers/desktop.jpg 2>/dev/null || true
 
-# 5. Включаем темную тему и иконки
+# 5. ЖЕСТКАЯ УСТАНОВКА ОБОЕВ (чтобы не слетали)
+kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc --group Containments --group 1 --group Wallpaper --group org.kde.image --group General --key Image "file:///home/sam/Pictures/Wallpapers/desktop.jpg" 2>/dev/null || true
+
+# 6. Включаем темную тему и иконки
 kwriteconfig6 --file kdeglobals --group Icons --key Theme "Papirus-Dark" 2>/dev/null || true
+plasma-apply-colorscheme BreezeDark 2>/dev/null || true
 
-# 6. Автозапуск обоев при входе
+# 7. Автозапуск обоев при входе (на всякий случай)
 mkdir -p ~/.config/autostart
 cp airootfs/root/skel/.config/autostart/alaba-wallpaper.desktop ~/.config/autostart/ 2>/dev/null || true
 
-echo "=== ГОТОВО! ПРИЛОЖЕНИЯ В МЕНЮ И НА РАБОЧЕМ СТОЛЕ ==="
+# 8. Перезапускаем KDE, чтобы всё применилось
+qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
+
+echo "=== ГОТОВО! ВСЕ ПРИЛОЖЕНИЯ И ОБОИ НА МЕСТЕ ==="
