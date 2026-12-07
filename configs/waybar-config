@@ -1,0 +1,7 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 40,
+    "modules-left": ["custom/logo"],
+    "modules-right": ["network", "pulseaudio", "battery"]
+}
