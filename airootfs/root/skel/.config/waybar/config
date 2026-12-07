@@ -2,6 +2,11 @@
     "layer": "top",
     "position": "top",
     "height": 40,
-    "modules-left": ["custom/logo"],
+    "margin-top": 10,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 10,
+    "modules-left": ["custom/logo", "hyprland/workspaces"],
+    "modules-center": ["clock"],
     "modules-right": ["network", "pulseaudio", "battery"]
 }
