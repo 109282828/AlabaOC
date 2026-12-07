@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=AlabaSecurity
+Exec=python3 /usr/local/bin/alaba-security.py
+Icon=security-high
+Terminal=false
