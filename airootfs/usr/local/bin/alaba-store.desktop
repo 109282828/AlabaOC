@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=AlabaStore
+Comment=App Store
+Exec=python3 /usr/local/bin/alaba-store.py
+Icon=system-software-install
+Terminal=false
+Categories=System;
