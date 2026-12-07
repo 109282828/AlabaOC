@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=AlabaPY
+Exec=python3 /usr/local/bin/alaba-py.py
+Icon=text-x-python
+Terminal=false
