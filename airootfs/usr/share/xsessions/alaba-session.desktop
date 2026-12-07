@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=AlabaOC Session
+Comment=Start AlabaOC with dual password
+Exec=/usr/local/bin/alaba-session.sh
+Type=Application
