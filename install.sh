@@ -1,30 +1,24 @@
 #!/bin/bash
 set -e
 
-echo "=== УСТАНОВКА AlabaOC ==="
+echo "=== УСТАНОВКА ALABAOC НА KDE ==="
 
-# 1. Пакеты
-sudo pacman -Syu --noconfirm
-sudo pacman -S --noconfirm python python-pyqt6 python-pyqt6-webengine waybar hyprpaper kitty sddm thunar firefox telegram-desktop tor torsocks macchanger nftables cryptsetup flatpak lutris wine-staging ttf-inter ttf-roboto ttf-jetbrains-mono noto-fonts
+# 1. Копируем ярлыки
+mkdir -p ~/.local/share/applications
+cp airootfs/usr/local/bin/*.desktop ~/.local/share/applications/ 2>/dev/null || true
+chmod +x ~/.local/share/applications/*.desktop
 
-# 2. Папки
-mkdir -p ~/.config/hypr ~/.config/waybar /usr/local/bin /usr/share/alaba
+# 2. Копируем скрипты приложений
+sudo cp airootfs/usr/local/bin/*.py /usr/local/bin/ 2>/dev/null || true
+sudo chmod +x /usr/local/bin/*.py 2>/dev/null || true
 
-# 3. Копируем конфиги из репозитория
-cp configs/hyprland.conf ~/.config/hypr/hyprland.conf
-cp configs/waybar-config ~/.config/waybar/config
-cp configs/waybar-style.css ~/.config/waybar/style.css
+# 3. Копируем обои
+mkdir -p ~/Pictures/Wallpapers
+cp airootfs/root/skel/.config/hypr/wallpapers/desktop.jpg ~/Pictures/Wallpapers/ 2>/dev/null || true
+plasma-apply-wallpaperimage ~/Pictures/Wallpapers/desktop.jpg
 
-# 4. Копируем скрипты
-sudo cp scripts/alaba-optimize.sh /usr/local/bin/
-sudo cp scripts/alaba-anon.sh /usr/local/bin/
-sudo cp scripts/alaba-crypt.sh /usr/local/bin/
+# 4. Включаем темную тему и иконки
+kwriteconfig6 --file kdeglobals --group Icons --key Theme "Papirus-Dark"
+qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
 
-# 5. Права
-sudo chmod +x /usr/local/bin/alaba-*
-
-# 6. Автозапуск
-echo "exec-once = /usr/local/bin/alaba-anon.sh" >> ~/.config/hypr/hyprland.conf
-echo "exec-once = /usr/local/bin/alaba-optimize.sh" >> ~/.config/hypr/hyprland.conf
-
-echo "=== ГОТОВО! ПЕРЕЗАПУСКАЙ HYPRLAND ==="
+echo "=== ГОТОВО! ПРИЛОЖЕНИЯ В МЕНЮ ПУСК ==="
