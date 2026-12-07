@@ -1,0 +1,7 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 40,
+    "modules-left": ["custom/logo", "hyprland/workspaces"],
+    "modules-right": ["network", "pulseaudio", "backlight", "battery", "custom/power"]
+}
