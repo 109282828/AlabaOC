@@ -1,0 +1,15 @@
+#!/bin/bash
+# Перехватываем ввод пароля через SDDM (PAM)
+# Это сложно, поэтому мы используем альтернативу: скрипт проверки перед запуском
+
+# Проверяем, есть ли файл-флаг (если введен аварийный пароль)
+if [ -f "/tmp/alaba_panic_mode" ]; then
+    # Аварийный режим: скрываем иконки
+    rm -f ~/Desktop/*.desktop
+    # Запускаем KDE
+    exec startplasma-x11
+else
+    # Обычный режим: показываем все
+    cp /usr/share/alaba/desktop/*.desktop ~/Desktop/ 2>/dev/null || true
+    exec startplasma-x11
+fi
