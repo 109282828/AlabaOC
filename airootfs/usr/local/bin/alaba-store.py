@@ -4,6 +4,62 @@ import subprocess
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                              QLabel, QPushButton, QTabWidget, QScrollArea, QFrame, QProgressBar)
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QColor, QPalette
+
+# Стиль (Glassmorphism)
+STYLE = """
+QMainWindow, QWidget {
+    background-color: #0a0a0a;
+    color: #ffffff;
+    font-family: 'Inter', 'sans-serif';
+}
+QTabWidget::pane {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    background-color: rgba(20, 20, 20, 0.7);
+}
+QTabBar::tab {
+    background: transparent;
+    color: #888;
+    padding: 10px 20px;
+    font-size: 16px;
+}
+QTabBar::tab:selected {
+    color: #9b30ff;
+    border-bottom: 2px solid #9b30ff;
+}
+QFrame {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+}
+QLabel {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+}
+QPushButton {
+    background-color: rgba(155, 48, 255, 0.2);
+    color: #ffffff;
+    border: 1px solid #9b30ff;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-weight: bold;
+}
+QPushButton:hover {
+    background-color: rgba(155, 48, 255, 0.5);
+    box-shadow: 0 0 10px #9b30ff;
+}
+QProgressBar {
+    border: 1px solid #9b30ff;
+    border-radius: 5px;
+    text-align: center;
+    color: white;
+}
+QProgressBar::chunk {
+    background-color: #9b30ff;
+}
+"""
 
 class InstallThread(QThread):
     finished = pyqtSignal(bool, str)
@@ -15,18 +71,16 @@ class InstallThread(QThread):
 
     def run(self):
         try:
-            # Симуляция прогресса (для красоты)
             for i in range(1, 101):
                 self.progress.emit(i)
                 self.msleep(30)
             
-            # Реальная установка через pacman
             process = subprocess.run(
                 ["sudo", "pacman", "-S", "--noconfirm", self.package],
                 capture_output=True, text=True
             )
             if process.returncode == 0:
-                self.finished.emit(True, f"{self.package} успешно установлен!")
+                self.finished.emit(True, f"{self.package} установлен!")
             else:
                 self.finished.emit(False, f"Ошибка: {process.stderr}")
         except Exception as e:
@@ -37,10 +91,9 @@ class AlabaStore(QMainWindow):
         super().__init__()
         self.setWindowTitle("AlabaStore")
         self.resize(1000, 700)
-        self.setStyleSheet("background-color: #0a0a0a; color: white;")
+        self.setStyleSheet(STYLE)
 
         tabs = QTabWidget()
-        tabs.setStyleSheet("QTabWidget::pane { border: 1px solid rgba(255,255,255,0.2); } QTabBar::tab { background: #111; color: white; padding: 10px; } QTabBar::tab:selected { background: #333; }")
         
         # --- ВКЛАДКА ИГРЫ ---
         games_tab = QWidget()
@@ -59,18 +112,12 @@ class AlabaStore(QMainWindow):
 
         for name, pkg in games:
             card = QFrame()
-            card.setStyleSheet("background-color: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 15px; padding: 15px;")
             card_layout = QHBoxLayout()
-            
             label = QLabel(name)
-            label.setStyleSheet("font-size: 18px; font-weight: bold;")
             card_layout.addWidget(label)
-            
             btn = QPushButton("Установить")
-            btn.setStyleSheet("background: #9b30ff; border-radius: 8px; padding: 8px; color: white;")
             btn.clicked.connect(lambda checked, p=pkg, n=name: self.install_package(p, n))
             card_layout.addWidget(btn)
-            
             card.setLayout(card_layout)
             c_layout.addWidget(card)
         
@@ -80,49 +127,11 @@ class AlabaStore(QMainWindow):
         games_tab.setLayout(g_layout)
         tabs.addTab(games_tab, "Игры")
 
-        # --- ВКЛАДКА ПРИЛОЖЕНИЯ ---
-        apps_tab = QWidget()
-        a_layout = QVBoxLayout()
-        scroll_apps = QScrollArea()
-        scroll_apps.setWidgetResizable(True)
-        content_apps = QWidget()
-        ca_layout = QVBoxLayout()
-
-        apps = [
-            ("Firefox", "firefox"),
-            ("Telegram", "telegram-desktop"),
-            ("VS Code", "code"),
-            ("VLC Player", "vlc")
-        ]
-
-        for name, pkg in apps:
-            card = QFrame()
-            card.setStyleSheet("background-color: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 15px; padding: 15px;")
-            card_layout = QHBoxLayout()
-            
-            label = QLabel(name)
-            label.setStyleSheet("font-size: 18px; font-weight: bold;")
-            card_layout.addWidget(label)
-            
-            btn = QPushButton("Установить")
-            btn.setStyleSheet("background: #9b30ff; border-radius: 8px; padding: 8px; color: white;")
-            btn.clicked.connect(lambda checked, p=pkg, n=name: self.install_package(p, n))
-            card_layout.addWidget(btn)
-            
-            card.setLayout(card_layout)
-            ca_layout.addWidget(card)
-
-        content_apps.setLayout(ca_layout)
-        scroll_apps.setWidget(content_apps)
-        a_layout.addWidget(scroll_apps)
-        apps_tab.setLayout(a_layout)
-        tabs.addTab(apps_tab, "Приложения")
-
         self.setCentralWidget(tabs)
         self.progress_bar = QProgressBar(self)
-        self.progress_bar.setStyleSheet("QProgressBar { border: 1px solid #9b30ff; border-radius: 5px; text-align: center; } QProgressBar::chunk { background-color: #9b30ff; }")
         self.progress_bar.setVisible(False)
         self.statusBar().addPermanentWidget(self.progress_bar, 1)
+        self.statusBar().setStyleSheet("background: #000; color: #fff;")
 
     def install_package(self, package, name):
         self.progress_bar.setVisible(True)
