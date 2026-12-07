@@ -1,0 +1,57 @@
+name: Build AlabaOC ISO
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm archiso git base-devel curl grub efibootmgr
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Force Initramfs Config
+        run: |
+          PROFILE_DIR=$(find . -name "profiledef.sh" -exec dirname {} \; | head -n 1)
+          mkdir -p "$PROFILE_DIR/airootfs/etc"
+          echo "MODULES=(loop squashfs ext4 overlay)" > "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf"
+          echo "BINARIES=()" >> "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf"
+          echo "FILES=()" >> "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf"
+          echo "HOOKS=(base udev autodetect modconf block filesystems keyboard fsck)" >> "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf"
+          echo "COMPRESSION=zstd" >> "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf"
+
+      - name: Build ISO
+        run: |
+          PROFILE_DIR=$(find . -name "profiledef.sh" -exec dirname {} \; | head -n 1)
+          mkarchiso -v -w work -o out "$PROFILE_DIR"
+
+      - name: Split and Upload
+        run: |
+          rm -rf work
+          cd out
+          split -b 1500M *.iso AlabaOC-Part-
+          rm *.iso
+
+      - name: Upload to GitHub Releases
+        uses: softprops/action-gh-release@v1
+        with:
+          files: out/AlabaOC-Part-*
+          tag_name: v1.0.${{ github.run_number }}
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
