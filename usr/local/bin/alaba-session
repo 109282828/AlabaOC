@@ -1,0 +1,25 @@
+#!/bin/bash
+# /usr/local/bin/alaba-session
+MAIN_PASS="100NsczxX"
+PANIC_PASS="100NsczxX?!"
+
+read -s -p "Введите пароль: " PASS
+echo ""
+
+if [ "$PASS" == "$PANIC_PASS" ]; then
+    echo "Режим невидимки..."
+    # Оставляем только 2 ярлыка, скрываем остальные
+    rm -f ~/Desktop/*.desktop
+    cp /usr/share/applications/pcmanfm.desktop ~/Desktop/
+    cp /usr/share/applications/alaba-trash.desktop ~/Desktop/ 2>/dev/null || true
+    exec Hyprland
+elif [ "$PASS" == "$MAIN_PASS" ]; then
+    echo "Загрузка AlabaOC..."
+    # Возвращаем все ярлыки
+    cp /usr/share/alaba/desktop/*.desktop ~/Desktop/
+    exec Hyprland
+else
+    echo "ВАС ЗАМЕТИЛИ"
+    sleep 5
+    reboot
+fi
