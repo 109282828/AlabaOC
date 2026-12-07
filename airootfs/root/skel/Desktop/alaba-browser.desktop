@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=AlabaBrowser
+Comment=Secure Browser
+Exec=python3 /usr/local/bin/alaba-browser.py
+Icon=web-browser
+Terminal=false
