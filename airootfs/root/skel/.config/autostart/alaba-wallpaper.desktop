@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Alaba Wallpaper
+Exec=plasma-apply-wallpaperimage /home/sam/Pictures/Wallpapers/desktop.jpg
+X-KDE-autostart-after=panel
